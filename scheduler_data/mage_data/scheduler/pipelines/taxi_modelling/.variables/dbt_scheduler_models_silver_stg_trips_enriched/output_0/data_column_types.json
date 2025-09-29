@@ -1,0 +1,1 @@
+{"TRIP_ID": "str", "PICKUP_TS": "datetime64[ns]", "DROPOFF_TS": "datetime64[ns]", "passenger_count": "int64", "trip_distance": "Decimal", "payment_type": "int64", "PULocationID": "int64", "DOLocationID": "int64", "SERVICE_TYPE": "str", "PICKUP_ZONE": "str", "PICKUP_BOROUGH": "str", "DROPOFF_ZONE": "str", "DROPOFF_BOROUGH": "str"}

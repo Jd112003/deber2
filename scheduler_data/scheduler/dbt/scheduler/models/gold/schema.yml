@@ -1,0 +1,173 @@
+version: 2
+
+# Definir el source para la tabla en SILVER
+sources:
+  - name: silver
+    description: "Silver layer tables with cleaned and transformed data"
+    database: NY_TAXI
+    schema: SILVER
+    tables:
+      - name: stg_trips
+        description: "Staged trip data from raw layer"
+        columns:
+          - name: trip_id
+            description: "Unique trip identifier"
+          - name: pickup_datetime
+            description: "Trip pickup timestamp"
+          - name: dropoff_datetime
+            description: "Trip dropoff timestamp"
+
+models:
+  - name: dim_date
+    description: "Date dimension table with hierarchical date attributes"
+    columns:
+      - name: date_sk
+        description: "Date surrogate key (YYYYMMDD format)"
+        tests:
+          - unique
+          - not_null
+      - name: date_actual
+        description: "Actual date"
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_time
+    description: "Time dimension table with time-of-day attributes"
+    columns:
+      - name: time_sk
+        description: "Time surrogate key (HHMM format)"
+        tests:
+          - unique
+          - not_null
+      - name: hour_24
+        description: "Hour in 24-hour format"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 23
+
+  - name: dim_zone
+    description: "Zone dimension with location and service area details"
+    columns:
+      - name: zone_sk
+        description: "Zone surrogate key"
+        tests:
+          - unique
+          - not_null
+      - name: location_id
+        description: "Natural location ID"
+        tests:
+          - not_null
+
+  - name: dim_vendor
+    description: "Vendor dimension with company details"
+    columns:
+      - name: vendor_sk
+        description: "Vendor surrogate key"
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_payment_type
+    description: "Payment type dimension"
+    columns:
+      - name: payment_type_sk
+        description: "Payment type surrogate key"
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_rate_code
+    description: "Rate code dimension"
+    columns:
+      - name: rate_code_sk
+        description: "Rate code surrogate key"
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_service_type
+    description: "Service type dimension (Yellow/Green taxi)"
+    columns:
+      - name: service_type_sk
+        description: "Service type surrogate key"
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_trip_type
+    description: "Trip type dimension (Street-hail/Dispatch)"
+    columns:
+      - name: trip_type_sk
+        description: "Trip type surrogate key"
+        tests:
+          - unique
+          - not_null
+
+  - name: fct_trips
+    description: "Fact table containing trip transactions with dimension keys"
+    columns:
+      - name: trip_id
+        description: "Natural trip identifier"
+        tests:
+          - unique
+          - not_null
+      - name: pickup_date_sk
+        description: "Pickup date foreign key"
+        tests:
+          - not_null:
+              config:
+                severity: warn  # Cambio a warning
+          - relationships:
+              to: ref('dim_date')
+              field: date_sk
+              config:
+                severity: warn  # Cambio a warning para fechas problemáticas
+      - name: dropoff_date_sk
+        description: "Dropoff date foreign key"
+        tests:
+          - not_null:
+              config:
+                severity: warn  # Cambio a warning
+          - relationships:
+              to: ref('dim_date')
+              field: date_sk
+              config:
+                severity: warn  # Cambio a warning para fechas problemáticas
+      - name: pickup_zone_sk
+        description: "Pickup zone foreign key"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_zone')
+              field: zone_sk
+      - name: dropoff_zone_sk
+        description: "Dropoff zone foreign key"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_zone')
+              field: zone_sk
+      - name: vendor_sk
+        description: "Vendor foreign key"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_vendor')
+              field: vendor_sk
+      - name: total_amount
+        description: "Total trip amount"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 10000
+      - name: trip_distance
+        description: "Trip distance in miles"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 500

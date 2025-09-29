@@ -1,0 +1,1 @@
+{"TIME_SK": "int64", "HOUR_24": "int64", "MINUTE": "int64", "MINUTE_OF_DAY": "int64", "HOUR_12": "int64", "AM_PM": "str", "TIME_24_FORMAT": "str", "TIME_12_FORMAT": "str", "TIME_OF_DAY": "str", "BUSINESS_PERIOD": "str", "HOUR_GROUP": "str"}

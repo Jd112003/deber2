@@ -1,0 +1,60 @@
+blocks:
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    file_path: custom/ingest_taxi_trips_retry.py
+    file_source:
+      path: custom/ingest_taxi_trips_retry.py
+  downstream_blocks:
+  - ingest_taxi_trips_green
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: ingest_taxi_trips_retry
+  retry_config: null
+  status: executed
+  timeout: null
+  type: custom
+  upstream_blocks: []
+  uuid: ingest_taxi_trips_retry
+- all_upstream_blocks_executed: false
+  color: null
+  configuration: {}
+  downstream_blocks: []
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: ingest_taxi_trips_green
+  retry_config: null
+  status: updated
+  timeout: null
+  type: custom
+  upstream_blocks:
+  - ingest_taxi_trips_retry
+  uuid: ingest_taxi_trips_green
+cache_block_output_in_memory: false
+callbacks: []
+concurrency_config: {}
+conditionals: []
+created_at: '2025-09-27 20:12:05.664595+00:00'
+data_integration: null
+description: null
+executor_config: {}
+executor_count: 1
+executor_type: null
+extensions: {}
+name: taxi_trips
+notification_config: {}
+remote_variables_dir: null
+retry_config: {}
+run_pipeline_in_one_process: false
+settings:
+  triggers: null
+spark_config: {}
+tags: []
+type: python
+uuid: taxi_trips
+variables_dir: /home/src/mage_data/scheduler
+widgets: []

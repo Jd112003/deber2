@@ -1,0 +1,14 @@
+# https://docs.getdbt.com/docs/core/connect-data-platform/profiles.yml
+
+scheduler:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: "{{ mage_secret_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ mage_secret_var('SNOWFLAKE_USER') }}"
+      password: "{{ mage_secret_var('SNOWFLAKE_PASSWORD') }}"
+      warehouse: COMPUTE_WH
+      database: NY_TAXI
+      schema: GOLD
+      threads: 4

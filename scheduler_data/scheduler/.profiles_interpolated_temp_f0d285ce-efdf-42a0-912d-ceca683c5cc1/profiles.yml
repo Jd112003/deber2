@@ -1,0 +1,11 @@
+scheduler:
+  outputs:
+    dev:
+      account: LOSGIOA-ENC41195
+      database: NY_TAXI
+      password: FT6rdDKdNUEcgQ9
+      schema: SILVER
+      type: snowflake
+      user: JD2003
+      warehouse: COMPUTE_WH
+  target: dev

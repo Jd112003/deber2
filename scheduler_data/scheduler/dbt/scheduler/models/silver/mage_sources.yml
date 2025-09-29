@@ -1,0 +1,240 @@
+version: 2
+
+sources:
+  - name: RAW
+    tables:
+      - name: YELLOW_TRIPDATA
+        columns:
+          - name: "VendorID"
+          - name: "tpep_pickup_datetime"
+          - name: "tpep_dropoff_datetime"
+          - name: "passenger_count"
+          - name: "trip_distance"
+          - name: "RatecodeID"
+          - name: "store_and_fwd_flag"
+          - name: "PULocationID"
+            tests:
+              - relationships:
+                  to: source('RAW', 'ZONES_TRIPDATA')
+                  field: '"LocationID"'
+          - name: "DOLocationID"
+            tests:
+              - relationships:
+                  to: source('RAW', 'ZONES_TRIPDATA')
+                  field: '"LocationID"'
+          - name: "payment_type"
+          - name: "fare_amount"
+          - name: "extra"
+          - name: "mta_tax"
+          - name: "tip_amount"
+          - name: "tolls_amount"
+          - name: "improvement_surcharge"
+          - name: "total_amount"
+          - name: "congestion_surcharge"
+          - name: "airport_fee"
+          - name: "cbd_congestion_fee"
+
+      - name: GREEN_TRIPDATA
+        columns:
+          - name: "VendorID"
+          - name: "lpep_pickup_datetime"
+          - name: "lpep_dropoff_datetime"
+          - name: "passenger_count"
+          - name: "trip_distance"
+          - name: "RatecodeID"
+          - name: "store_and_fwd_flag"
+          - name: "PULocationID"
+            tests:
+              - relationships:
+                  to: source('RAW', 'ZONES_TRIPDATA')
+                  field: '"LocationID"'
+          - name: "DOLocationID"
+            tests:
+              - relationships:
+                  to: source('RAW', 'ZONES_TRIPDATA')
+                  field: '"LocationID"'
+          - name: "payment_type"
+          - name: "fare_amount"
+          - name: "extra"
+          - name: "mta_tax"
+          - name: "tip_amount"
+          - name: "tolls_amount"
+          - name: "improvement_surcharge"
+          - name: "total_amount"
+          - name: "congestion_surcharge"
+          - name: "ehail_fee"
+          - name: "trip_type"
+          - name: "cbd_congestion_fee"
+
+      - name: ZONES_TRIPDATA
+        columns:
+          - name: "LocationID"
+            tests:
+              - unique
+              - not_null
+          - name: "Borough"
+          - name: "Zone"
+          - name: "service_zone"
+
+models:
+  - name: stg_trips
+    description: "Cleaned and enriched trip data from yellow and green taxi sources"
+    columns:
+      - name: trip_id
+        description: "Unique identifier for each trip"
+        tests:
+          - not_null
+          - unique:
+              config:
+                severity: warn
+      - name: vendor_id
+        description: "Taxi vendor ID"
+        tests:
+          - not_null
+          - accepted_values:
+              values: [1, 2, 6, 7]
+      - name: pickup_datetime
+        description: "Trip pickup datetime in UTC"
+        tests:
+          - not_null
+      - name: dropoff_datetime
+        description: "Trip dropoff datetime in UTC"
+        tests:
+          - not_null
+      - name: passenger_count
+        description: "Number of passengers"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 1
+              max_value: 8
+      - name: trip_distance
+        description: "Trip distance in miles"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 500
+              inclusive: true
+      - name: pickup_location_id
+        description: "Pickup location ID"
+        tests:
+          - not_null
+          - relationships:
+              to: source('RAW', 'ZONES_TRIPDATA')
+              field: '"LocationID"'
+      - name: dropoff_location_id
+        description: "Dropoff location ID"
+        tests:
+          - not_null
+          - relationships:
+              to: source('RAW', 'ZONES_TRIPDATA')
+              field: '"LocationID"'
+      - name: payment_type
+        description: "Payment type code"
+        tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1, 2, 3, 4, 5, 6]
+      - name: payment_type_desc
+        description: "Payment type description"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Flex Fare Trip', 'Credit Card', 'Cash', 'No Charge', 'Dispute', 'Unknown', 'Voided Trip']
+      - name: rate_code_id
+        description: "Rate code ID"
+        tests:
+          - accepted_values:
+              values: [1, 2, 3, 4, 5, 6, 99]
+      - name: rate_code_desc
+        description: "Rate code description"
+        tests:
+          - accepted_values:
+              values: ['Standard Rate', 'JFK', 'Newark', 'Nassau or Westchester', 'Negotiated Fare', 'Group Ride', 'Null/Unknown', 'Unknown']
+      - name: fare_amount
+        description: "Base fare amount"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1000
+              inclusive: true
+      - name: total_amount
+        description: "Total amount charged"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1500
+              inclusive: true
+      - name: service_type
+        description: "Type of taxi service (yellow/green)"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['yellow', 'green']
+      - name: trip_duration_minutes
+        description: "Trip duration in minutes"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 1
+              max_value: 1440
+              inclusive: true
+      - name: pickup_year
+        description: "Year of pickup"
+        tests:
+          - not_null
+      - name: pickup_month
+        description: "Month of pickup"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 1
+              max_value: 12
+              inclusive: true
+      - name: pickup_hour
+        description: "Hour of pickup"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 23
+              inclusive: true
+      - name: pickup_day_of_week
+        description: "Day of week for pickup (1=Sunday, 7=Saturday)"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 1
+              max_value: 7
+              inclusive: true
+              config:
+                severity: warn
+      - name: pickup_borough
+        description: "Pickup borough"
+      - name: dropoff_borough
+        description: "Dropoff borough"
+      - name: trip_category
+        description: "Trip category (Intra-Borough/Inter-Borough)"
+        tests:
+          - accepted_values:
+              values: ['Intra-Borough', 'Inter-Borough', 'Unknown']
+      - name: time_of_day
+        description: "Time of day category"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Morning', 'Afternoon', 'Evening', 'Night']
+      - name: day_type
+        description: "Day type (Weekday/Weekend)"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Weekday', 'Weekend']
+      - name: vendor_name
+        description: "Vendor company name"
+        tests:
+          - accepted_values:
+              values: ['Creative Mobile Technologies, LLC', 'Curb Mobility, LLC', 'Myle Technologies Inc', 'Helix', 'Unknown']

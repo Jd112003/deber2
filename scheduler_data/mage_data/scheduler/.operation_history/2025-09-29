@@ -1,0 +1,6 @@
+{"operation": "detail", "resource": {"type": "pipeline", "uuid": "taxi_trips"}, "timestamp": 1759114439, "user": null}
+{"operation": "detail", "resource": {"type": "pipeline", "uuid": "taxi_trips"}, "timestamp": 1759114442, "user": null}
+{"operation": "detail", "resource": {"type": "pipeline", "uuid": "taxi_zones"}, "timestamp": 1759117486, "user": null}
+{"operation": "detail", "resource": {"type": "pipeline", "uuid": "taxi_zones"}, "timestamp": 1759117488, "user": null}
+{"operation": "detail", "resource": {"type": "pipeline", "uuid": "taxi_modelling"}, "timestamp": 1759117522, "user": null}
+{"operation": "detail", "resource": {"type": "pipeline", "uuid": "taxi_modelling"}, "timestamp": 1759117528, "user": null}

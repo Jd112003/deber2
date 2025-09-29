@@ -1,0 +1,1 @@
+{"TRIP_TYPE_SK": "int64", "TRIP_TYPE_ID": "float64", "TRIP_TYPE_NAME": "str", "TRIP_TYPE_CODE": "str", "INITIATION_METHOD": "str", "SERVICE_MODEL": "str", "APPLICABLE_SERVICE": "str", "TRIP_DESCRIPTION": "str", "PLANNING_LEVEL": "str", "UTILIZATION_PATTERN": "str", "CREATED_AT": "datetime64[ns, pytz.FixedOffset(-420)]", "UPDATED_AT": "datetime64[ns, pytz.FixedOffset(-420)]"}

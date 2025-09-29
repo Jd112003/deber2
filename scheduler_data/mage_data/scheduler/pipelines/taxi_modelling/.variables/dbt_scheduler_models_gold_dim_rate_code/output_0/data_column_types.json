@@ -1,0 +1,1 @@
+{"RATE_CODE_SK": "int64", "RATE_CODE_ID": "int64", "RATE_CODE_NAME": "str", "RATE_CODE_ABBREVIATION": "str", "RATE_TYPE_CATEGORY": "str", "FARE_STRUCTURE": "str", "IS_AIRPORT_RATE": "bool", "IS_PREMIUM_RATE": "bool", "IS_VALID_RATE": "bool", "RATE_DESCRIPTION": "str", "CREATED_AT": "datetime64[ns, pytz.FixedOffset(-420)]", "UPDATED_AT": "datetime64[ns, pytz.FixedOffset(-420)]"}
